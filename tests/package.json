@@ -1,0 +1,17 @@
+{
+  "name": "subway-neon-tests",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Playwright smoke/UI/flow/leaderboard tests for Subway Surfers: Neon Edition (run a local server on port 8765 first)",
+  "scripts": {
+    "smoke": "node smoke.js",
+    "ui": "node uitest.js",
+    "lb": "node lbtest.js",
+    "play": "node playtest.js",
+    "file": "node filetest.js",
+    "all": "node smoke.js && node uitest.js && node lbtest.js && node playtest.js && node filetest.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

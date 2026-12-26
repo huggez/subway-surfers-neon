@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1026">
+  <meta name="description" content="Subway Surfers: Neon Edition — неоновый 3D-раннер: поезда, монеты, бонусы, кастомизация и таблица лидеров.">
+  <title>Subway Surfers: Neon Edition</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas" aria-label="Игровое поле"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-score">
+      <div id="scoreVal">0</div>
+      <div class="hud-sub"><span id="distVal">0 м</span><span class="hud-dot">•</span><span id="multVal">x1</span></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="coin-pill"><span class="coin-ico"></span><b id="runCoins">0</b></div>
+      <button id="btnPause" class="icon-btn" title="Пауза (P)">❚❚</button>
+    </div>
+
+    <div id="powerups" class="powerups"></div>
+    <div id="hint" class="hint"><b>A</b>/<b>D</b> или <b>←</b>/<b>→</b> — манёвр &nbsp;·&nbsp; <b>W</b>/<b>↑</b> — прыжок &nbsp;·&nbsp; <b>S</b>/<b>↓</b> — подкат &nbsp;·&nbsp; <b>P</b> — пауза</div>
+
+    <div id="mobileControls" class="mobile-controls" aria-hidden="true">
+      <button data-act="left" aria-label="Влево">◀</button>
+      <div class="mc-col"><button data-act="jump" aria-label="Прыжок">▲</button><button data-act="roll" aria-label="Подкат">▼</button></div>
+      <button data-act="right" aria-label="Вправо">▶</button>
+    </div>
+  </div>
+
+  <!-- ======================= MENU ======================= -->
+  <section id="menu" class="screen">
+    <header class="menu-top">
+      <div class="brand-small"><span class="brand-dot"></span> SUBWAY SURFERS <em>NEON</em></div>
+      <div class="menu-top-actions">
+        <div class="wallet" title="Монеты"><span class="coin-ico"></span><b id="menuCoins">0</b></div>
+        <button id="btnLeaderboard" class="ghost-btn">🏆 Лидеры</button>
+        <button id="btnSettings" class="icon-btn" title="Настройки">⚙</button>
+        <button id="btnFullscreen" class="icon-btn" title="Во весь экран">⛶</button>
+      </div>
+    </header>
+
+    <div class="menu-layout">
+      <aside class="panel profile-card">
+        <div class="panel-label">ПРОФИЛЬ</div>
+        <div class="avatar-wrap"><canvas id="menuAvatar" width="520" height="460"></canvas></div>
+        <input id="playerName" class="name-input" maxlength="16" spellcheck="false" autocomplete="off" aria-label="Имя игрока">
+        <div class="profile-stats">
+          <div><span>Рекорд</span><b id="statBest">0</b></div>
+          <div><span>Забеги</span><b id="statRuns">0</b></div>
+          <div><span>Монет всего</span><b id="statCoins">0</b></div>
+        </div>
+      </aside>
+
+      <main class="menu-center">
+        <div class="logo-wrap">
+          <div class="logo-kicker">НЕОНОВЫЙ РАННЕР</div>
+          <h1 class="logo"><span>SUBWAY</span><span>SURFERS</span></h1>
+          <div class="logo-badge">NEON EDITION</div>
+          <p class="tagline">Мчись по рельсам, собирай монеты, ставь рекорды<span class="tag-dot">.</span></p>
+        </div>
+        <button id="btnPlay" class="play-btn">
+          <span class="play-ico">▶</span>
+          <span class="play-text"><b>ИГРАТЬ</b><small>Enter / Пробел</small></span>
+        </button>
+        <div class="quick-actions">
+          <button id="btnCustomize" class="quick-btn">🎨 <span>Кастомизация</span></button>
+          <button id="btnHow" class="quick-btn">🎮 <span>Управление</span></button>
+        </div>
+        <div id="menuLoadout" class="loadout"></div>
+      </main>
+
+      <aside class="panel missions-card">
+        <div class="panel-head">
+          <div class="panel-label">ЗАДАНИЯ</div>
+          <span id="missionsDone" class="missions-done">0 / 3</span>
+        </div>
+        <div id="missionsList" class="missions-list"></div>
+        <div class="missions-note">Награда начисляется вручную — нажми «Забрать награду», когда задание выполнено.</div>
+      </aside>
+    </div>
+
+    <footer class="menu-foot">
+      <span><b>A</b>/<b>D</b> — манёвр</span><span><b>W</b> — прыжок</span><span><b>S</b> — подкат</span><span><b>P</b> — пауза</span>
+    </footer>
+  </section>
+
+  <!-- ======================= TOASTS ======================= -->
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- ======================= SHOP / CUSTOMIZATION ======================= -->
+  <div id="shop" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+    <div class="modal-card shop-card">
+      <header class="modal-head">
+        <div><h2 id="shopTitle">Кастомизация</h2><p>Выбирай персонажа, ховерборд и след. Всё куплено на честно заработанные монеты.</p></div>
+        <div class="modal-head-right"><div class="wallet"><span class="coin-ico"></span><b id="shopCoins">0</b></div><button class="icon-btn" data-close="shop" aria-label="Закрыть">✕</button></div>
+      </header>
+      <div class="shop-body">
+        <aside class="shop-side">
+          <div class="shop-preview-wrap"><canvas id="shopPreview" width="560" height="500"></canvas></div>
+          <div class="shop-preview-info">
+            <div class="rarity" id="shopPreviewRarity">ОБЫЧНЫЙ</div>
+            <h3 id="shopPreviewName">Джейк</h3>
+            <p id="shopPreviewDesc"></p>
+          </div>
+          <button id="shopAction" class="primary-btn">Экипировать</button>
+        </aside>
+        <div class="shop-main">
+          <nav class="shop-tabs" id="shopTabs">
+            <button data-tab="characters" class="active">🧍 Персонажи</button>
+            <button data-tab="boards">🛹 Ховерборды</button>
+            <button data-tab="trails">✨ Следы</button>
+          </nav>
+          <div id="shopGrid" class="shop-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= PAUSE ======================= -->
+  <div id="pause" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-card">
+      <div class="modal-badge">ПАУЗА</div>
+      <h2>Передышка?</h2>
+      <p class="muted">Можно перевести дух. Поезда подождут.</p>
+      <div class="stat-row" id="pauseStats"></div>
+      <div class="btn-col">
+        <button id="btnResume" class="primary-btn">Продолжить</button>
+        <button id="btnRestart" class="secondary-btn">Начать заново</button>
+        <button id="btnToMenu" class="ghost-btn wide">Выйти в меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= GAME OVER ======================= -->
+  <div id="gameover" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-card gameover-card">
+      <div class="modal-badge red" id="goBadge">ЗАБЕГ ОКОНЧЕН</div>
+      <h2 id="goTitle">Ой, поезд!</h2>
+      <p class="muted" id="goSub">Столкновение с поездом. В следующий раз — левее.</p>
+      <div class="go-score"><span id="goScore">0</span><small>очков</small></div>
+      <div class="go-grid">
+        <div><span>Дистанция</span><b id="goDist">0 м</b></div>
+        <div><span>Монеты</span><b id="goCoins">+0</b></div>
+        <div><span>Рекорд</span><b id="goBest">0</b></div>
+      </div>
+      <div id="goLb" class="go-lb hidden"></div>
+      <div id="goMissions" class="go-missions"></div>
+      <div class="btn-row">
+        <button id="btnAgain" class="primary-btn">Ещё забег</button>
+        <button id="btnGoMenu" class="secondary-btn">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= "CONNECTION LOST" OVERLAY ======================= -->
+  <div id="ban" class="modal hidden ban-modal" role="dialog" aria-modal="true" aria-labelledby="banTitle">
+    <div class="ban-card">
+      <div class="ban-top">
+        <div class="ban-logo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.2 3.2 20.8 20.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M2.4 8.6C5 6.3 8.3 5 12 5c1.9 0 3.7.35 5.4 1.02" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M5.6 12.2C7.3 10.7 9.5 9.8 12 9.8c.9 0 1.75.13 2.55.38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8.9 15.7c.95-.75 1.98-1.15 3.1-1.15.55 0 1.08.07 1.6.22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="19.2" r="1.45" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ban-kicker">SUBWAY SURFERS · ОНЛАЙН-СЕРВИС</div>
+          <h2 id="banTitle">СВЯЗЬ ПОТЕРЯНА</h2>
+        </div>
+        <div class="ban-case"><span>КОД ОШИБКИ</span><b id="banId">#000000</b></div>
+      </div>
+      <p class="ban-text">Не удалось подтвердить результат забега: сервер не отвечает. Соединение восстановится автоматически.</p>
+      <div class="ban-timer-wrap">
+        <div class="ban-timer-label">ПОВТОРНОЕ ПОДКЛЮЧЕНИЕ ЧЕРЕЗ</div>
+        <div class="ban-timer" id="banTimer">00:15</div>
+        <div class="ban-progress"><i id="banProgress"></i></div>
+      </div>
+      <div class="ban-note" id="banNote">Соединение нестабильно. Не закрывай вкладку — прогресс сохранится.</div>
+      <div class="ban-actions">
+        <button id="btnBanAppeal" class="ghost-btn wide">Подключиться заново</button>
+        <button id="btnBanAccept" class="ban-accept">Ждать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= LEADERBOARD ======================= -->
+  <div id="leaderboard" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-card lb-card">
+      <header class="modal-head">
+        <div><h2 id="lbTitle">🏆 Таблица лидеров</h2><p>Лучшие забеги. Рейтинг считается по очкам.</p></div>
+        <button class="icon-btn" data-close="leaderboard" aria-label="Закрыть">✕</button>
+      </header>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Игрок</th><th>Очки</th><th>Дистанция</th><th>Монеты</th></tr></thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+      <div id="lbSummary" class="lb-summary"></div>
+      <div class="lb-foot"><button class="primary-btn" data-close="leaderboard">Закрыть</button></div>
+    </div>
+  </div>
+
+  <!-- ======================= SETTINGS ======================= -->
+  <div id="settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-card settings-card">
+      <header class="modal-head">
+        <div><h2>Настройки</h2><p>Звук, экран и прочие мелочи.</p></div>
+        <button class="icon-btn" data-close="settings" aria-label="Закрыть">✕</button>
+      </header>
+      <div class="settings-list">
+        <label class="toggle-row"><span>🎵 Музыка</span><input type="checkbox" id="optMusic" checked><i></i></label>
+        <label class="toggle-row"><span>🔊 Звуки</span><input type="checkbox" id="optSfx" checked><i></i></label>
+        <label class="toggle-row"><span>📳 Тряска экрана</span><input type="checkbox" id="optShake" checked><i></i></label>
+        <label class="toggle-row"><span>💬 Всплывающие уведомления</span><input type="checkbox" id="optToasts" checked><i></i></label>
+      </div>
+      <div class="danger-zone reset-zone">
+        <div class="danger-row">
+          <button id="btnReset" class="ghost-btn wide">Сбросить весь прогресс</button>
+        </div>
+        <small>Сброс удалит монеты, покупки, рекорды и таблицу лидеров. Без подтверждения.</small>
+      </div>
+      <div class="settings-foot"><button class="primary-btn" data-close="settings">Готово</button></div>
+    </div>
+  </div>
+
+  <!-- ======================= HOW TO PLAY ======================= -->
+  <div id="how" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-card">
+      <div class="modal-badge">ИНСТРУКТАЖ</div>
+      <h2>Как выжить</h2>
+      <div class="how-grid">
+        <div><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd><span>Смена полосы. Свайп влево/вправо на телефоне.</span></div>
+        <div><kbd>W</kbd><kbd>↑</kbd><kbd>Space</kbd><span>Прыжок через низкие барьеры и монеты-дуги. Свайп вверх.</span></div>
+        <div><kbd>S</kbd><kbd>↓</kbd><span>Подкат под высокими барьерами. Свайп вниз.</span></div>
+        <div><kbd>P</kbd><kbd>Esc</kbd><span>Пауза. Если свернуть вкладку, игра встанет на паузу сама.</span></div>
+      </div>
+      <div class="how-tips">
+        <b>Магнит</b> притягивает монеты, <b>x2</b> удваивает очки, <b>щит</b> спасает от одного столкновения.<br>
+        Поезда не перепрыгнуть — меняй полосу. Очки за забег попадают в <b>таблицу лидеров</b>.
+      </div>
+      <button class="primary-btn" data-close="how">Понятно</button>
+    </div>
+  </div>
+
+  <div id="bootError" class="hidden"></div>
+</div>
+
+<script src="src/config.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/anticheat.js"></script>
+<script src="src/leaderboard.js"></script>
+<script src="src/art.js"></script>
+<script src="src/game.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "Subway Surfers: Neon Edition",
+  "short_name": "Subway Neon",
+  "description": "Неоновый 3D-раннер в стиле Subway Surfers: поезда, монеты, бонусы, кастомизация и таблица лидеров.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05060f",
+  "theme_color": "#0b1026",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
